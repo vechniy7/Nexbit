@@ -1,0 +1,38 @@
+{
+  "name": "nexbit-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check:client": "tsc --noEmit -p tsconfig.client.json",
+    "dev:api": "tsx watch server/app.ts",
+    "start:api": "node dist/server/app.js",
+    "build:api": "tsc -p tsconfig.server.json",
+    "migrate": "tsx server/migrate.ts",
+    "worker": "tsx server/worker.ts",
+    "test:server": "tsx --test server/**/*.test.ts",
+    "check:server": "tsc --noEmit -p tsconfig.server.json"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^10.0.2",
+    "@fastify/rate-limit": "^10.2.1",
+    "argon2": "^0.41.1",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.1",
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

@@ -1,0 +1,12 @@
+meta:
+  environment: node
+  toolchain:
+    name: npm
+    version: 20
+
+build:
+  additionalCommands: npm run build && npm run build:api
+
+run:
+  command: npm run start:api
+  containerPort: 8080

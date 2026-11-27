@@ -1,0 +1,21 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadConfig } from '../config.js';
+import { createPool } from '../db.js';
+import { DepositService } from './service.js';
+
+const config = loadConfig({ NODE_ENV: 'development', SESSION_SECRET: 's'.repeat(40) });
+test('creates and manually approves a mock deposit without blockchain verification', async () => {
+  const db = createPool(config);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const account = await db.findLogin('User4671784');
+  assert.ok(account);
+  const service = new DepositService(db, config);
+  const deposit = await service.createDeposit(account.id, 'main', 25.5);
+  assert.equal(deposit.status, 'awaiting_payment');
+  await service.submitPayment(account.id, deposit.id);
+  const approved = await service.decide(deposit.id, 'admin', 'approve');
+  assert.equal(approved.status, 'approved');
+  const balances = await db.balances(account.id);
+  assert.equal(balances.find(x => x.balanceType === 'main')?.amount, 929.09);
+});

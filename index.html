@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101615">
+  <meta name="description" content="Nexbit — операционная панель для управления заявками, счетами и отчетами.">
+  <title>Nexbit — операционная панель</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <main id="authScreen" class="auth-screen" hidden>
+    <form id="authForm" class="auth-card">
+      <a class="brand" href="/">nexbit<span>.</span></a>
+      <p class="eyebrow">ОПЕРАЦИОННЫЙ КАБИНЕТ</p><h1>Вход в систему</h1>
+      <p class="muted">Доступ выдаёт администратор. Самостоятельной регистрации нет.</p>
+      <div id="authError" class="message error" role="alert" hidden></div>
+      <label>Имя пользователя<input name="username" autocomplete="username" required maxlength="32"></label>
+      <label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="8"></label>
+      <button class="btn primary" id="authSubmit" type="submit">Войти в кабинет</button>
+      <div class="demo-credentials"><span>ДЕМО-ПОЛЬЗОВАТЕЛЬ</span><code>User4671784 / DjTTfs463</code><button id="fillDemo" type="button" class="link-button">Подставить данные</button></div>
+    </form>
+  </main>
+  <div id="appShell" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Навигация">
+      <div class="brand-row"><a class="brand" href="/">nexbit<span>.</span></a><button id="closeMenu" class="close-menu" type="button">Закрыть</button></div>
+      <div class="profile"><span id="userInitial" class="avatar">N</span><span><b id="userName">—</b><small id="userRole">Пользователь</small></span></div>
+      <nav class="nav-list">
+        <p class="nav-caption">АККАУНТ</p>
+        <button class="nav-item active" data-page="overview" type="button"><i>◫</i>Обзор</button>
+        <button class="nav-item" data-page="history" type="button"><i>↗</i>История операций</button>
+        <p class="nav-caption">МАТЕРИАЛ</p>
+        <button class="nav-item" data-page="materials" type="button"><i>▤</i>Материал</button>
+        <p class="nav-caption">ПОТОКИ ТРАФИКА</p>
+        <button class="nav-item" data-page="traffic" type="button"><i>⇄</i>Потоки трафика</button>
+        <p class="nav-caption">АПЕЛЛЯЦИИ</p>
+        <button class="nav-item" data-page="appeals" type="button"><i>⚑</i>Апелляции</button>
+        <p class="nav-caption">ОРДЕРА</p>
+        <button class="nav-item" data-page="sell" type="button"><i>↗</i>Продажа USDT</button>
+        <button class="nav-item" data-page="buy" type="button"><i>↙</i>Покупка USDT</button>
+        <button class="nav-item" data-page="exchanges" type="button"><i>◇</i>Биржа покупки</button>
+        <p class="nav-caption">ОТЧЁТЫ</p>
+        <button class="nav-item" data-page="automation" type="button"><i>⟳</i>Автоматика</button>
+        <button class="nav-item" data-page="daily" type="button"><i>▥</i>Обороты по дням</button>
+        <button class="nav-item" data-page="monthly" type="button"><i>▦</i>Обороты по месяцам</button>
+        <button class="nav-item" data-page="requisites" type="button"><i>▤</i>Обороты по реквизитам</button>
+        <button class="nav-item" data-page="requisites-daily" type="button"><i>▤</i>Обороты по реквизитам по дням</button>
+        <button class="nav-item" data-page="traffic-hourly" type="button"><i>⌁</i>Трафик · почасовой</button>
+        <button class="nav-item" data-page="traffic-missed" type="button"><i>⌁</i>Трафик · пропущенный</button>
+        <p class="nav-caption">ИСТОРИЯ</p>
+        <button class="nav-item" data-page="balance" type="button"><i>$</i>Баланс</button>
+        <button class="nav-item" data-page="wallet" type="button"><i>▣</i>Кошелёк</button>
+        <button class="nav-item" data-page="messages" type="button"><i>▱</i>Сообщения</button>
+        <p class="nav-caption">СИСТЕМА</p>
+        <button class="nav-item" data-page="requests" type="button"><i>≡</i>Заявки / операции <span id="requestCount" class="nav-count">0</span></button>
+        <button class="nav-item admin-only" data-page="users" type="button"><i>♙</i>Пользователи</button>
+        <button class="nav-item" data-page="settings" type="button"><i>⚙</i>Настройки</button>
+        <p class="nav-caption nav-about-caption">ИНФОРМАЦИЯ</p>
+        <button class="nav-item" data-page="about" type="button"><i>ⓘ</i>О сайте</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="online-state"><i></i><span>Сессия активна<small>Панель управления</small></span></div><button id="logoutButton" class="logout-button" type="button">Выйти из аккаунта</button><small class="version">NEXBIT · 0.9</small></div>
+    </aside>
+    <button class="scrim" id="scrim" aria-label="Закрыть меню" type="button"></button>
+    <section class="main-area">
+      <header class="topbar"><button id="openMenu" class="open-menu" type="button" aria-expanded="false" aria-controls="sidebar">Меню</button><div class="breadcrumb"><span>Рабочая область</span><b>/</b><strong id="crumbTitle">Обзор</strong></div><div class="top-right"><span class="clock" id="clock">ОПЕРАЦИОННЫЙ КАБИНЕТ</span></div></header>
+      <main class="content-wrap">
+        <div id="pageError" class="message error" role="alert" hidden></div>
+        <section id="page-overview" class="page-view">
+          <div class="page-heading"><div><p class="eyebrow">ОПЕРАЦИОННАЯ СВОДКА <span class="live-dot"></span></p><h1>Обзор</h1><p class="muted">Состояние кабинета за текущий период.</p></div><button id="newDeposit" class="btn primary" type="button">＋ Новая заявка</button></div>
+          <div class="summary-grid">
+            <article class="summary-card featured"><div class="card-top"><span>ОСНОВНОЙ БАЛАНС</span><span class="chip">USD</span></div><strong id="mainBalance">—</strong><small>Доступный остаток</small><div class="card-foot"><span>Движение за период</span><b id="mainMovement">+0.00</b></div></article>
+            <article class="summary-card"><div class="card-top"><span>СТРАХОВОЙ БАЛАНС</span><span class="chip">USD</span></div><strong id="insuranceBalance">—</strong><small>Отдельная учётная категория</small><div class="card-foot"><span>Назначение: резервный учёт</span><b class="accent">РЕЗЕРВ</b></div></article>
+            <article class="summary-card"><div class="card-top"><span>ЗАВЕРШЁННЫЕ СДЕЛКИ</span><span class="chip">30 ДНЕЙ</span></div><strong id="tradeCount">—</strong><small>За выбранный период</small><div class="card-foot"><span>Объём операций</span><b id="volume">—</b></div></article>
+          </div>
+          <div class="overview-grid">
+            <section class="panel deposit-panel" id="depositPanel"><div class="section-head"><div><p class="eyebrow">ПОПОЛНЕНИЕ</p><h2>Создать заявку</h2></div><span class="step-tag">01 / 02</span></div><p class="muted">Укажите сумму в USD и выберите учётный баланс.</p>
+              <form id="depositForm" class="deposit-form"><fieldset><legend>Баланс зачисления</legend><label class="radio-card selected"><input type="radio" name="type" value="main" checked><span><b>Основной</b><small>Основной баланс</small></span></label><label class="radio-card"><input type="radio" name="type" value="insurance"><span><b>Страховой</b><small>Резервный баланс</small></span></label></fieldset><label class="form-label">Сумма, USD<input name="amountUsd" type="number" min="1" max="1000000" step="0.01" placeholder="Например, 250.00" required></label><div class="notice">Укажите сумму и выбранный баланс перед созданием заявки.</div><button class="btn primary" type="submit">Получить реквизиты</button></form>
+              <section id="depositInstructions" class="instructions" hidden><div class="section-head"><div><p class="eyebrow">ЗАЯВКА СОЗДАНА</p><h3 id="depositAmount">—</h3></div><span id="depositStatus" class="status pending">Ожидает проверки</span></div><label class="form-label">Кошелёк TRC20<div class="address-row"><code id="recipientAddress">TQ87fufE8esHCdQNX5SYBDUgigQeJWfdp6</code><button id="copyAddress" class="btn small" type="button">Копировать</button></div></label><button id="checkPayment" class="btn secondary" type="button">Проверить оплату</button><p class="fine-print">После проверки заявка появится в очереди обработки.</p></section>
+            </section>
+            <section class="panel activity-panel"><div class="section-head"><div><p class="eyebrow">АКТИВНОСТЬ</p><h2>Последние операции</h2></div><button class="text-action" data-go="history" type="button">Вся история →</button></div><div id="recentRows" class="activity-list"></div><div class="empty-state" id="recentEmpty" hidden>Операций пока нет.</div></section>
+          </div>
+          <div class="stats-strip"><div><span>ОБЪЁМ ОБРАБОТКИ</span><b id="totalVolume">—</b></div><div><span>РЕЗУЛЬТАТ</span><b id="profitLoss">—</b></div><div><span>ПОЛЬЗОВАТЕЛЬ</span><b id="accountLabel">—</b></div><div><span>СТАТУС СИСТЕМЫ</span><b class="accent">АКТИВЕН</b></div></div>
+        </section>
+        <section id="page-history" class="page-view" hidden><div class="page-heading"><div><p class="eyebrow">АККАУНТ</p><h1>История операций</h1><p class="muted">Демо-заявки и учётные изменения баланса.</p></div><button id="exportHistory" class="btn secondary" type="button">Экспорт CSV</button></div><section class="panel table-panel"><div class="table-tools"><input id="historySearch" type="search" placeholder="Поиск по сумме или статусу" aria-label="Поиск истории"><select id="historyFilter" aria-label="Фильтр статуса"><option value="all">Все статусы</option><option value="submitted">На проверке</option><option value="approved">Подтверждена</option><option value="rejected">Отклонена</option><option value="awaiting_payment">Ожидает</option></select></div><div class="table-scroll"><table><thead><tr><th>ДАТА</th><th>ТИП</th><th>БАЛАНС</th><th>СУММА</th><th>СТАТУС</th></tr></thead><tbody id="historyRows"></tbody></table></div></section></section>
+        <section id="page-materials" class="page-view" hidden><div class="page-heading"><div><p class="eyebrow">MATERIAL</p><h1>Материал / реквизиты</h1><p class="muted">Управление демонстрационными банковскими материалами.</p></div><button id="addMaterial" class="btn primary" type="button">＋ Добавить материал</button></div><section class="panel table-panel"><div class="panel-intro"><span class="demo-label">ТЕСТОВЫЕ ДАННЫЕ</span><p>Реквизиты являются текстовыми макетами и не связаны с банком или платёжной сетью.</p></div><div id="materialsList" class="material-list"></div></section></section>
+        <section id="page-requests" class="page-view" hidden><div class="page-heading"><div><p class="eyebrow">РАБОЧАЯ ОЧЕРЕДЬ</p><h1>Заявки / операции</h1><p class="muted">Входящие запросы на mock-зачисление.</p></div><button id="refreshRequests" class="btn secondary" type="button">Обновить список</button></div><section class="panel table-panel"><div class="table-tools"><input id="requestSearch" type="search" placeholder="Пользователь, сумма, ID" aria-label="Поиск заявок"><select id="requestFilter" aria-label="Фильтр заявок"><option value="all">Все заявки</option><option value="submitted">Требуют решения</option><option value="approved">Подтверждены</option><option value="rejected">Отклонены</option><option value="awaiting_payment">Ожидают проверки</option></select></div><div class="table-scroll"><table><thead><tr><th>ПОЛЬЗОВАТЕЛЬ</th><th>ДАТА / ID</th><th>БАЛАНС</th><th>СУММА</th><th>СТАТУС</th><th>РЕШЕНИЕ</th></tr></thead><tbody id="requestRows"></tbody></table></div><div class="empty-state" id="requestsEmpty" hidden>В очереди пока пусто.</div></section></section>
+        <section id="page-users" class="page-view" hidden><div class="page-heading"><div><p class="eyebrow">АДМИНИСТРИРОВАНИЕ</p><h1>Пользователи</h1><p class="muted">Учётные записи создаются администратором.</p></div><button id="createAccount" class="btn primary" type="button">＋ Создать аккаунт</button></div><section class="panel table-panel"><div class="table-tools"><input id="userSearch" type="search" placeholder="Поиск пользователя" aria-label="Поиск пользователей"><button id="exportUsers" class="btn secondary" type="button">Экспорт CSV</button></div><div class="table-scroll"><table><thead><tr><th>ПОЛЬЗОВАТЕЛЬ</th><th>ОСНОВНОЙ</th><th>СТРАХОВОЙ</th><th>СДЕЛКИ</th><th>ОБЪЁМ</th><th>ДОСТУП</th></tr></thead><tbody id="userRows"></tbody></table></div><p class="fine-print">Пароли не возвращаются API в списке аккаунтов. Новые учётные данные показываются однократно после создания.</p></section></section>
+        <section id="page-settings" class="page-view" hidden><div class="page-heading"><div><p class="eyebrow">КОНФИГУРАЦИЯ</p><h1>Настройки</h1><p class="muted">Параметры интерфейса и обработки операций.</p></div></div><section class="settings-grid"><article class="panel setting-card"><p class="eyebrow">СИСТЕМА</p><h2>Статус кабинета</h2><p>Настройка отображаемого статуса доступности.</p><button id="onlineToggle" class="toggle-button" type="button" aria-pressed="true"><i></i><span>Онлайн</span></button></article><article class="panel setting-card"><p class="eyebrow">КУРС</p><h2>Курс</h2><label class="form-label">Курс USD / USDT<input id="rateInput" type="number" min="0.01" step="0.01" value="95.16"></label><button id="saveRate" class="btn secondary" type="button">Сохранить курс</button><small id="rateStatus" class="fine-print">Курс используется для отображения.</small></article></section></section>
+        <section id="page-about" class="page-view" hidden><div class="page-heading"><div><p class="eyebrow">ИНФОРМАЦИЯ</p><h1>О сайте</h1><p class="muted">Описание Nexbit и правил работы с этим кабинетом.</p></div></div><section class="about-grid"><article class="panel setting-card"><p class="eyebrow">NEXBIT</p><h2>О проекте</h2><p>Nexbit — демонстрационная площадка для изучения интерфейсов процессинга, заявок, балансов и отчётности.</p><p>Все аккаунты, операции, остатки и решения администратора в этой версии являются демонстрационными. Сайт не принимает реальные платежи и не связан с банковскими или блокчейн-сервисами.</p></article><article class="panel setting-card"><p class="eyebrow">ВОЗМОЖНОСТИ</p><h2>Что можно проверить</h2><ul class="about-list"><li>Работу ролей пользователя и администратора.</li><li>Создание заявок и прохождение статусов.</li><li>Изменение локальных балансов после решения администратора.</li><li>Разделы отчётов, материалов и истории.</li></ul></article></section></section>
+        <section id="page-generic" class="page-view" hidden><div class="page-heading"><div><p class="eyebrow">ДЕМОНСТРАЦИОННЫЙ РАЗДЕЛ</p><h1 id="genericTitle">Раздел</h1><p class="muted" id="genericIntro">Локальная демонстрация интерфейса.</p></div><button class="btn secondary" type="button" data-generic-refresh>Обновить данные</button></div><div class="summary-grid generic-metrics" id="genericMetrics"></div><section class="panel table-panel"><div class="section-head"><div><p class="eyebrow">РАБОЧИЙ СПИСОК</p><h2 id="genericTableTitle">Записи</h2></div><button class="btn small" id="genericAction" type="button">Добавить запись</button></div><div class="table-tools"><input id="genericSearch" type="search" placeholder="Поиск по записям" aria-label="Поиск по записям"><select id="genericFilter" aria-label="Фильтр"><option value="all">Все статусы</option><option value="Открыта">Открыта</option><option value="В работе">В работе</option><option value="Завершена">Завершена</option></select></div><div class="table-scroll"><table><thead><tr><th>ДАТА</th><th>ЗАПИСЬ</th><th>ТИП</th><th>СУММА</th><th>СТАТУС</th><th>ДЕЙСТВИЕ</th></tr></thead><tbody id="genericRows"></tbody></table></div><div class="empty-state" id="genericEmpty" hidden>Записей пока нет. Добавьте первую демонстрационную запись.</div></section></section>
+        <footer class="page-footer"><span>© Nexbit · локальная демонстрация</span><span>Не является платёжным сервисом</span><span>Colorlib UI foundation</span></footer>
+      </main>
+    </section>
+  </div>
+  <dialog id="modal" class="modal"><form method="dialog"><button class="modal-close" aria-label="Закрыть" type="submit">×</button><div id="modalContent"></div></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
