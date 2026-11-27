@@ -4,7 +4,7 @@ import { loadConfig } from '../config.js';
 import { createPool } from '../db.js';
 import { DepositService } from './service.js';
 
-const config = loadConfig({ NODE_ENV: 'development', SESSION_SECRET: 's'.repeat(40) });
+const config = loadConfig({ NODE_ENV: 'test', SESSION_SECRET: 's'.repeat(40) });
 test('creates and manually approves a mock deposit without blockchain verification', async () => {
   const db = createPool(config);
   await new Promise(resolve => setTimeout(resolve, 20));

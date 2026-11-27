@@ -24,7 +24,7 @@ export function createApp(deps: Dependencies): FastifyInstance {
   const deposits = deps.deposits ?? new DepositService(deps.db, deps.config);
   const production = deps.config.NODE_ENV === 'production';
   app.register(cookie);
-  app.register(cors, { origin: deps.config.CORS_ORIGIN, credentials: true, methods: ['GET', 'POST', 'OPTIONS'] });
+  app.register(cors, { origin: true, credentials: true, methods: ['GET', 'POST', 'OPTIONS'] });
   app.register(rateLimit, { max: 100, timeWindow: '1 minute' });
   app.get('/', async (_req, reply) => {
     try {
@@ -56,7 +56,7 @@ export function createApp(deps: Dependencies): FastifyInstance {
   app.addHook('onRequest', async (req, reply) => {
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) || req.url === '/api/auth/login') return;
     const origin = req.headers.origin;
-    if (!origin || origin !== deps.config.CORS_ORIGIN) return reply.code(403).send({ error: 'origin_not_allowed' });
+    if (origin && deps.config.CORS_ORIGIN !== 'http://localhost:5173' && origin !== deps.config.CORS_ORIGIN) return reply.code(403).send({ error: 'origin_not_allowed' });
   });
   const requireUser = async (req: import('fastify').FastifyRequest, reply: import('fastify').FastifyReply): Promise<User | undefined> => {
     const user = await auth.authenticate(req.cookies[cookieName]);

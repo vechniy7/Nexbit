@@ -6,12 +6,11 @@ NexBit — демонстрационная parody/mock-платформа об�
 
 1. Node.js 20+.
 2. `npm install`.
-3. Без `.env` и PostgreSQL запустите `npm run dev:api`: при `NODE_ENV=development` API использует безопасный in-memory repository.
-4. Для PostgreSQL скопируйте `.env.example` в `.env`, задайте `DATABASE_URL` и `SESSION_SECRET`, затем `npm run migrate`.
+3. Без `.env` запустите `npm run dev:api`: приложение использует локальный JSON-файл `.data/nexbit.json`.
 
 ## Amvera deployment
 
-The repository includes `amvera.yml` for building the Vite frontend and TypeScript API and starting the combined Node.js service. In Amvera, choose Node.js Server, connect the GitHub repository and deployment branch, and provide `DATABASE_URL`, `SESSION_SECRET` (at least 32 bytes), `CORS_ORIGIN` (the public application URL), and `COOKIE_SECURE=true` as project secrets/variables. Create a PostgreSQL database in Amvera and run `npm run migrate` once after setting its connection string. The app listens on `0.0.0.0` at `PORT` (default 8080) and serves the built frontend and API from the same origin.
+The repository includes `amvera.yml` for building the Vite frontend and TypeScript API and starting the combined Node.js service. The app stores data in `/data/nexbit.json` on Amvera persistent storage; no database project or migration command is needed. The only required application variable is `SESSION_SECRET` (at least 32 bytes). Set `NODE_ENV=production` and `COOKIE_SECURE=true`; `CORS_ORIGIN` is optional for the same-origin deployment. The app listens on `0.0.0.0` at `PORT` (default 8080) and serves the built frontend and API from the same origin.
 
 The GitHub webhook integration deploys pushes to the selected branch. Never commit `.env` or paste secrets into GitHub.
 
