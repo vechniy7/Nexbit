@@ -19,3 +19,15 @@ test('creates and manually approves a mock deposit without blockchain verificati
   const balances = await db.balances(account.id);
   assert.equal(balances.find(x => x.balanceType === 'main')?.amount, 929.09);
 });
+
+test('admin can view account credentials and delete an account with sessions and deposits', async () => {
+  const db = createPool(config);
+  const account = await db.addAccount('User1234567', 'temporary-password');
+  const listed = await db.accounts();
+  assert.equal(listed.find(item => item.id === account.id)?.password, 'temporary-password');
+  await db.createSession(account.id, 'test-token', new Date(Date.now() + 60_000));
+  assert.equal(await db.deleteAccount(account.id), true);
+  assert.equal(await db.findLogin('User1234567'), null);
+  assert.equal(await db.sessionUser('test-token'), null);
+  assert.equal(await db.deleteAccount(account.id), false);
+});

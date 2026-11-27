@@ -14,6 +14,8 @@ The repository includes `amvera.yml` for building the Vite frontend and TypeScri
 
 The GitHub webhook integration deploys pushes to the selected branch. Never commit `.env` or paste secrets into GitHub.
 
+Administrator account management exposes generated user passwords in the admin-only accounts view. To support that requirement, generated passwords are additionally stored in the private persistent `/data/nexbit.json` file alongside their password hashes; protect access to the Amvera project and its data storage accordingly.
+
 Seeded development credentials:
 
 - Admin: `NexbitAdmin` / `jazz2281337`
