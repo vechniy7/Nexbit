@@ -88,7 +88,13 @@ export function createApp(deps: Dependencies): FastifyInstance {
   app.post('/api/deposits', async (req, reply) => { const u = await requireUser(req, reply); if (!u) return; const parsed = depositSchema.safeParse(req.body); if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' }); return reply.code(201).send({ deposit: await deposits.createDeposit(u.id, parsed.data.type, parsed.data.amountUsd) }); });
   app.post('/api/deposits/:id/submit', async (req, reply) => { const u = await requireUser(req, reply); if (!u) return; try { return { deposit: await deposits.submitPayment(u.id, (req.params as { id: string }).id) }; } catch (e) { if ((e as Error).message === 'DEPOSIT_NOT_AVAILABLE') return reply.code(404).send({ error: 'deposit_not_available' }); throw e; } });
   app.get('/api/admin/accounts', async (req, reply) => { if (!await requireAdmin(req, reply)) return; return { accounts: await deps.db.accounts() }; });
-  app.post('/api/admin/accounts', async (req, reply) => { if (!await requireAdmin(req, reply)) return; return reply.code(201).send({ account: await auth.createAccount() }); });
+  app.post('/api/admin/accounts', async (req, reply) => {
+    if (!await requireAdmin(req, reply)) return;
+    const parsed = z.object({ username: z.string().trim().min(3).max(32).regex(/^[a-zA-Z0-9_]+$/).optional() }).strict().safeParse(req.body ?? {});
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid_username' });
+    try { return reply.code(201).send({ account: await auth.createAccount(parsed.data.username) }); }
+    catch (error) { if ((error as Error).message === 'USERNAME_TAKEN') return reply.code(409).send({ error: 'username_taken' }); if ((error as Error).message === 'INVALID_USERNAME') return reply.code(400).send({ error: 'invalid_username' }); throw error; }
+  });
   app.delete('/api/admin/accounts/:id', async (req, reply) => { if (!await requireAdmin(req, reply)) return; const deleted = await deps.db.deleteAccount((req.params as { id: string }).id); return deleted ? { ok: true } : reply.code(404).send({ error: 'account_not_found' }); });
   app.get('/api/admin/deposits', async (req, reply) => { if (!await requireAdmin(req, reply)) return; return { deposits: await deps.db.allDeposits() }; });
   app.post('/api/admin/deposits/:id/decision', async (req, reply) => { const admin = await requireAdmin(req, reply); if (!admin) return; const parsed = decisionSchema.safeParse(req.body); if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' }); try { return { deposit: await deposits.decide((req.params as { id: string }).id, admin.id, parsed.data.decision) }; } catch (e) { if ((e as Error).message === 'DEPOSIT_NOT_AVAILABLE') return reply.code(404).send({ error: 'deposit_not_available' }); if ((e as Error).message === 'DEPOSIT_ALREADY_DECIDED') return reply.code(409).send({ error: 'deposit_already_decided' }); throw e; } });

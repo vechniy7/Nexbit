@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { loadConfig } from '../config.js';
 import { createPool } from '../db.js';
 import { DepositService } from './service.js';
+import { AuthService } from '../auth/service.js';
 
 const config = loadConfig({ NODE_ENV: 'test', SESSION_SECRET: 's'.repeat(40) });
 test('creates and manually approves a mock deposit without blockchain verification', async () => {
@@ -30,4 +31,14 @@ test('admin can view account credentials and delete an account with sessions and
   assert.equal(await db.findLogin('User1234567'), null);
   assert.equal(await db.sessionUser('test-token'), null);
   assert.equal(await db.deleteAccount(account.id), false);
+});
+
+test('admin account creation accepts a unique custom login and rejects duplicate or invalid logins', async () => {
+  const db = createPool(config);
+  const auth = new AuthService(db, config);
+  const account = await auth.createAccount('Team_User9');
+  assert.equal(account.username, 'Team_User9');
+  assert.ok(account.password);
+  await assert.rejects(auth.createAccount('team_user9'), /USERNAME_TAKEN/);
+  await assert.rejects(auth.createAccount('bad login'), /INVALID_USERNAME/);
 });

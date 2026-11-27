@@ -20,9 +20,14 @@ export class AuthService {
     return user ? { id: user.id, username: user.username, role: user.role } : null;
   }
   async logout(token?: string) { if (token) await this.db.deleteSession(hashToken(token).toString('hex')); }
-  async createAccount() {
-    let username: string;
-    do { username = `User${String(randomBytes(4).readUInt32BE() % 10_000_000).padStart(7, '0')}`; } while (await this.db.findLogin(username));
+  async createAccount(requestedUsername?: string) {
+    let username = requestedUsername?.trim();
+    if (username) {
+      if (!/^[a-zA-Z0-9_]{3,32}$/.test(username)) throw new Error('INVALID_USERNAME');
+      if (await this.db.findLogin(username)) throw new Error('USERNAME_TAKEN');
+    } else {
+      do { username = `User${String(randomBytes(4).readUInt32BE() % 10_000_000).padStart(7, '0')}`; } while (await this.db.findLogin(username));
+    }
     const password = randomBytes(9).toString('base64url');
     return this.db.addAccount(username, password);
   }
